@@ -49,7 +49,7 @@ class SignsCriterionTest(BaseHomogenTest):
         z_crit, p_value = None, None
 
         if N <= 15:
-            alpha0 = 2 * sum(comb(N, l) for l in range(S, N + 1)) / (2 ** N)
+            alpha0 = min(1.0, 2*sum(comb(N, l) for l in range(max(S, N - S), N + 1)) / 2**N)
             decision = alpha0 >= alpha
         else:
             E_S = N / 2
@@ -70,5 +70,5 @@ class SignsCriterionTest(BaseHomogenTest):
             "z_crit": float(z_crit) if z_crit is not None else None,
             "p_value": float(p_value) if p_value is not None else None,
             "shift_val_theta": float(shift_val_theta) if shift_val_theta is not None else None,
-            "decision": decision
+            "decision": bool(decision)
         }

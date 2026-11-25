@@ -67,5 +67,5 @@ class ANOVATest(BaseHomogenTest):
             "df2": int(df2),
             "f_crit": float(f_crit),
             "p_value": float(p_value),
-            "decision": decision
+            "decision": bool(decision)
             }

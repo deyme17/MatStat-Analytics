@@ -8,9 +8,9 @@ class AbbeTest(BaseHomogenTest):
 
     def name(self) -> str:
         """
-        Returns: "Abbe independance test"
+        Returns: "Abbe independence test"
         """
-        return "Abbe independance test"
+        return "Abbe independence test"
 
     def run(self, samples: list[np.ndarray], alpha: float = 0.05, is_independent: bool = True) -> dict:
         """
@@ -21,7 +21,7 @@ class AbbeTest(BaseHomogenTest):
             is_independent (bool): is not used here
         Returns:
             dict: {
-                "d_statistic": float(d) ,
+                "d2_statistic": float(d) ,
                 "q_statistic": float(q) ,
                 "E[q]": float(Eq),
                 "D[q]": float(Dq),
@@ -57,5 +57,5 @@ class AbbeTest(BaseHomogenTest):
             "D[q]": float(Dq),
             "U_statistic": float(U),
             "p_value": float(p_value),
-            "decision": decision
+            "decision": bool(decision)
         }

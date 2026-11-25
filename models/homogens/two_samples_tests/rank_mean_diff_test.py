@@ -43,7 +43,7 @@ class RankMeanDiffTest(BaseHomogenTest):
         rx = np.mean(ranks[:N1])
         ry = np.mean(ranks[N1:])
 
-        v = (rx - ry) / (N * np.sqrt((N + 1) / 12 * N1 * N2))
+        v = (rx - ry) / (N * np.sqrt((N + 1) / (12 * N1 * N2)))
 
         z_crit = norm.ppf(1 - alpha / 2)
         p_value = 2 * (1 - norm.cdf(abs(v)))
@@ -53,5 +53,5 @@ class RankMeanDiffTest(BaseHomogenTest):
             "v_statistic": float(v),
             "z_crit": float(z_crit),
             "p_value": float(p_value),
-            "decision": decision
+            "decision": bool(decision)
         }

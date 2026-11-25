@@ -40,7 +40,7 @@ class MannWhitneyUTest(BaseHomogenTest):
         N1, N2 = len(x), len(y)
         N = N1 + N2
 
-        U = sum(1 for xi in x for yj in y if xi > yj)
+        U = U = np.sum(x[:,None] > y[None,:]) + 0.5*np.sum(x[:,None] == y[None,:])
 
         EU = (N1 * N2) / 2
         DU = N1 * N2 * (N + 1) / 12
@@ -58,5 +58,5 @@ class MannWhitneyUTest(BaseHomogenTest):
             "u_value": float(u),
             "z_crit": float(z_crit),
             "p_value": float(p_value),
-            "decision": decision
+            "decision": bool(decision)
         }

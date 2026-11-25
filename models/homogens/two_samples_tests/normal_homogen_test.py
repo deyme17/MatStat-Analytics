@@ -41,15 +41,17 @@ class NormalHomogenTest(BaseHomogenTest):
         t_stat, p_value_mean, is_mean_consident = self._perform_mean_concidence(x, y, n1, n2, alpha, is_independent)
 
         return {
-            "f_statistic": f_stat,
-            "var_consistent": is_var_consident,
-            "p_value_var": p_value_var,
+            "f_statistic": float(f_stat),
+            "var_consistent": bool(is_var_consident),
+            "p_value_var": float(p_value_var),
 
-            "t_statistic": t_stat,
-            "mean_consistent": is_mean_consident,
-            "p_value_mean": p_value_mean,
+            "t_statistic": float(t_stat),
+            "mean_consistent": bool(is_mean_consident),
+            "p_value_mean": float(p_value_mean),
 
-            "decision": (is_var_consident and is_mean_consident) if is_independent else False,
+            "decision": bool(is_mean_consident 
+                             if not is_independent 
+                             else (is_var_consident and is_mean_consident)),
         }
 
     def _perform_variance_concidence(self, x: np.ndarray, y: np.ndarray, n1: int, n2: int, 

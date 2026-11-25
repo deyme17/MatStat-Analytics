@@ -70,17 +70,19 @@ class MultiNormalTest(BaseHomogenTest):
         # result
         overall_decision = cov_result["decision"] and mean_result["decision"]
         return {
-            "cov_statistic":    cov_result["statistic"],
-            "cov_critical":     cov_result["chi2_critical"],
-            "cov_df":           cov_result["df"],
-            "cov_p_value":      cov_result["p_value"],
-            "cov_decision":     cov_result["decision"],
-            "mean_statistic":   mean_result["statistic"],
-            "mean_critical":    mean_result["chi2_critical"],
-            "mean_df":          mean_result["df"],
-            "mean_p_value":     mean_result["p_value"],
-            "mean_decision":    mean_result["decision"],
-            "decision":         bool(overall_decision),
+            "cov_statistic": float(cov_result["statistic"]),
+            "cov_critical": float(cov_result["chi2_critical"]),
+            "cov_df": int(cov_result["df"]),
+            "cov_p_value": float(cov_result["p_value"]),
+            "cov_decision": bool(cov_result["decision"]),
+
+            "mean_statistic": float(mean_result["statistic"]),
+            "mean_critical": float(mean_result["chi2_critical"]),
+            "mean_df": int(mean_result["df"]),
+            "mean_p_value": float(mean_result["p_value"]),
+
+            "mean_decision": bool(mean_result["decision"]),
+            "decision": bool(overall_decision),
         }
 
     def _test_covariance_equality(self, samples: list[np.ndarray], k: int, n: int, alpha: float = 0.05) -> dict:
@@ -103,9 +105,9 @@ class MultiNormalTest(BaseHomogenTest):
         return {
             "statistic": float(V),
             "chi2_critical": float(chi2_crit),
-            "df": df,
-            "p_value": p_value,
-            "decision": decision,
+            "df": int(df),
+            "p_value": float(p_value),
+            "decision": bool(decision),
         }
 
     def _test_means_unequal_dc(self, samples: list[np.ndarray], k: int, n: int, alpha: float = 0.05) -> dict:
@@ -133,9 +135,9 @@ class MultiNormalTest(BaseHomogenTest):
         return {
             "statistic": float(V),
             "chi2_critical": float(chi2_crit),
-            "df": df,
+            "df": int(df),
             "p_value": float(p_value),
-            "decision": decision
+            "decision": bool(decision)
         }
 
     def _test_means_equal_dc(self, x: np.ndarray, y: np.ndarray, n: int, alpha: float = 0.05) -> dict:

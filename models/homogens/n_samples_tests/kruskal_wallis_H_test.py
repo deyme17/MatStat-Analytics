@@ -30,7 +30,7 @@ class HTest(BaseHomogenTest):
         """
         k = len(samples)
         if k < 3:
-            raise ValueError(f"ANOVA requires at least 3 samples, got {k}.")
+            raise ValueError(f"H test requires at least 3 samples, got {k}.")
 
         all_data = np.concatenate(samples)
         ranks = rankdata(all_data)
@@ -55,8 +55,8 @@ class HTest(BaseHomogenTest):
 
         return {
             "H_statistic": float(H),
-            "df": df,
+            "df": int(df),
             "chi2_crit": float(chi2_crit),
             "p_value": float(p_value),
-            "decision": decision
+            "decision": bool(decision)
         }

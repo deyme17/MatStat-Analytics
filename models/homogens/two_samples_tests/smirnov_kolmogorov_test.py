@@ -56,5 +56,5 @@ class SmirnovKolmogorovTest(BaseHomogenTest):
         return {
             "z_statistic": float(z),
             "L_z": float(l_z),
-            "decision": decision
+            "decision": bool(decision)
         }

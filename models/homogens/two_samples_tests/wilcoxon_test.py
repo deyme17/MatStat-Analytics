@@ -61,5 +61,5 @@ class WilcoxonTest(BaseHomogenTest):
             "w_value": float(w),
             "z_crit": float(z_crit),
             "p_value": float(p_value),
-            "decision": decision
+            "decision": bool(decision)
         }
