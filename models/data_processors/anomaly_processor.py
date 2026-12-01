@@ -2,23 +2,21 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+
 class AnomalyProcessor:
     """
     Class for detecting anomalies in numeric data using different statistical methods.
     """
     @staticmethod
-    def detect_sigma_anomalies(data: pd.DataFrame, sigma: float = 3) -> dict:
+    def detect_sigma_anomalies(series: pd.Series, sigma: float = 3) -> dict:
         """
         Detect anomalies based on the normal distribution (±sigma * std).
         Args:
-            data: input 1-dimensional pandas Dataframe
+            series: input numeric pandas Series (selected column)
             sigma: number of standard deviations for the bounds
         Return:
             dictionary with anomaly indices and bounds
         """
-        col = data.columns[0]
-        series = data[col]
-
         mean = series.mean()
         std = series.std(ddof=1)
         lower = mean - sigma * std
@@ -31,19 +29,16 @@ class AnomalyProcessor:
         }
 
     @staticmethod
-    def detect_conf_anomalies(data: pd.DataFrame, confidence_level: float = 0.95) -> dict:
+    def detect_conf_anomalies(series: pd.Series, confidence_level: float = 0.95) -> dict:
         """
         Detect anomalies using confidence interval based on order statistics.
         Args:
-            data: input 1-dimensional pandas Dataframe
+            series: input numeric pandas Series (selected column)
             confidence_level: confidence level for the interval
         Return:
             dictionary with anomaly indices and bounds
         """
-        col = data.columns[0]
-        series = data[col]
-
-        sorted_series = np.sort(series)
+        sorted_series = np.sort(series.to_numpy())
         n = len(series)
         gamma = 1 - confidence_level
         lower_index = max(0, int(np.round(gamma * n)) - 1)
@@ -58,17 +53,14 @@ class AnomalyProcessor:
         }
 
     @staticmethod
-    def detect_asymmetry_anomalies(data: pd.DataFrame) -> dict:
+    def detect_asymmetry_anomalies(series: pd.Series) -> dict:
         """
         Detect anomalies using asymmetry and kurtosis-adjusted limits.
         Args:
-            data: input 1-dimensional pandas Dataframe
+            series: input numeric pandas Series (selected column)
         Return:
             dictionary with anomaly indices and bounds
         """
-        col = data.columns[0]
-        series = data[col]
-        
         N = len(series)
         mean = series.mean()
         std = series.std(ddof=1)

@@ -46,41 +46,50 @@ class AnomalyController:
         func = lambda data: self.anomaly_proc.detect_conf_anomalies(data, gamma)
         self._remove_anomalies(func, f"Conf. Filtered γ={gamma}")
 
-    def _remove_anomalies(self, detection_func: Callable[[pd.DataFrame], pd.DataFrame], label: str) -> None:
+    def _remove_anomalies(self, detection_func: Callable[[pd.Series], dict], label: str) -> None:
         """
-        Generic method to detect and remove anomalies using a given detection function.
+        Detect anomalies in the selected column and drop the corresponding
+        rows from the whole dataset (all columns).
         Args:
-            detection_func: function that returns a dict with 'anomalies' and bounds
+            detection_func: function that takes a Series and returns a dict with
+                            'anomalies' (index labels), 'lower_limit', 'upper_limit'
             label: label used to name the new version of the dataset
         """
-        data = self.context.data_model.dataframe
-        if data is None:
+        model = self.context.data_model
+        if model is None or model.dataframe is None:
             return
 
-        data = data.reset_index(drop=True)
-        if data.isna().sum().iloc[0] > 0:
-            self.messanger.show_error("Missing Values Error", "Please handle missing values first.")
+        df = model.dataframe.reset_index(drop=True)
+
+        # selected column
+        col_idx = model.current_col_idx
+        col_name = df.columns[col_idx]
+        series = df[col_name]
+
+        if series.isna().any():
+            self.messanger.show_error(
+                "Missing Values Error",
+                "Please handle missing values in the selected column first."
+            )
             return
 
-        result = detection_func(data)
+        result = detection_func(series)
         anomalies = result["anomalies"]
         if len(anomalies) == 0:
             self.messanger.show_info("No Anomalies", "No anomalies detected.")
             return
 
-        # remove anomalies and create new version of the dataset
-        cleaned = data.drop(anomalies)
-        new_model = self.context.data_model.add_version(cleaned, label)
-        new_model.anomalies_removed = True
-        current_col = new_model.current_col_idx
+        cleaned = df.drop(index=anomalies).reset_index(drop=True)
 
-        # update data model and UI
+        new_model = model.add_version(cleaned, label)
+        new_model.anomalies_removed = True
+
         self.context.data_model = new_model
         self.version_manager.update_current_dataset(new_model)
-        
+
         self.event_bus.emit_type(EventType.DATA_TRANSFORMED, {
             'model': new_model,
-            'series': cleaned.iloc[:, current_col],
+            'series': cleaned.iloc[:, new_model.current_col_idx],
             'label': label,
             'anomalies_count': len(anomalies),
             'bounds': {
@@ -90,6 +99,7 @@ class AnomalyController:
         })
         self.messanger.show_info(
             "Anomalies Removed",
-            f"Removed {len(anomalies)} anomalies.\n"
+            f"Removed {len(anomalies)} rows with anomalies in column '{col_name}' "
+            f"(applied to all columns).\n"
             f"Lower: {result['lower_limit']:.4f}, Upper: {result['upper_limit']:.4f}"
         )
